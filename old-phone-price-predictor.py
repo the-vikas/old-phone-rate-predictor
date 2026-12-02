@@ -46,5 +46,62 @@ model.fit(X_train_final,y_train)
 
 pred = model.predict(X_test_final)
 
-print("MAE:", round(mean_absolute_error(y_test, pred),3))
-print("R2:", round(r2_score(y_test, pred), 3))
+# print("MAE:", round(mean_absolute_error(y_test, pred),3))
+# print("R2:", round(r2_score(y_test, pred), 3))
+
+def predict_phone_price():
+
+    # Take input from user
+    brand = input("Enter brand: ").strip().title()
+    age = int(input("Enter age in months: "))
+    ram = int(input("Enter RAM in GB: "))
+    storage = int(input("Enter storage in GB: "))
+    condition = input("Enter condition: ").strip().lower()
+    box = input("Has box? (yes/no): ").strip().lower()
+    bill = input("Has bill? (yes/no): ").strip().lower()
+
+    # Create DataFrame
+    new_phone = pd.DataFrame({
+        "brand": [brand],
+        "age_months": [age],
+        "ram_gb": [ram],
+        "storage_gb": [storage],
+        "condition": [condition],
+        "has_box": [box],
+        "has_bill": [bill]
+    })
+
+    # Convert binary columns into 0 and 1
+    new_phone["has_box"] = new_phone["has_box"].map({
+        "yes": 1,
+        "no": 0
+    })
+
+    new_phone["has_bill"] = new_phone["has_bill"].map({
+        "yes": 1,
+        "no": 0
+    })
+
+    # Separate categorical and numerical columns
+    cat = ["brand", "condition"]
+    num = ["age_months", "ram_gb", "storage_gb"]
+    binary = ["has_box", "has_bill"]
+
+    # Apply the already-trained encoder and scaler
+    cat_data = one.transform(new_phone[cat])
+    num_data = scaler.transform(new_phone[num])
+    bin_data = new_phone[binary].to_numpy()
+
+    # Combine all features
+    final_data = np.hstack([
+        cat_data,
+        num_data,
+        bin_data
+    ])
+
+    # Predict
+    predicted_price = model.predict(final_data)
+
+    print("\nEstimated phone price: ₹", round(predicted_price[0], 2))
+
+predict_phone_price()
